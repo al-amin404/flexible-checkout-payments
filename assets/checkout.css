@@ -1,0 +1,26 @@
+:root{
+    --color-emarald-700:hsl(161.8, 100%, 23.9%);
+    --color-amber-700:hsl(24.7, 100%, 36.7%);
+    --color-red-700:hsl(357.8, 100%, 37.8%);
+}
+.fcp-payment-modes { margin: 0 0 16px; }
+.fcp-payment-modes fieldset { border: 0; margin: 0; padding: 0; }
+.fcp-payment-modes legend { font-weight: 700; margin-bottom: 12px; font-size: 15px; }
+.fcp-mode-options { display: grid; grid-template-columns: 1fr; gap: 8px; }
+.fcp-percent-buttons { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.fcp-mode-options label, .fcp-percent-buttons label { margin: 0; }
+.fcp-mode-card { position: relative; }
+.fcp-mode-card > span { display: block; min-height: 78px; border: 1px solid #dcdcdc; border-radius: 4px; padding: 12px 38px 10px 12px; cursor: pointer; background: #fff; }
+.fcp-mode-card > span strong { display: block; margin-bottom: 5px; }
+.fcp-mode-card > span small { display: block; line-height: 1.45; }
+.fcp-mode-card > span .fcp-discount-badge { margin-top: 7px; color: #008a63; font-weight: 600; }
+.fcp-percent-buttons label > span { display: block; border: 1px solid #dcdcdc; border-radius: 3px; padding: 8px 4px; text-align: center; cursor: pointer; background: #fff; }
+.fcp-mode-options input, .fcp-percent-buttons input { position: absolute; opacity: 0; }
+.fcp-mode-card input:checked + span { border: 2px solid #2b2b2b; padding: 11px 37px 9px 11px; }
+.fcp-mode-card input:checked + span::after { content: "\2713"; position: absolute; right: 11px; top: 14px; width: 16px; height: 16px; line-height: 16px; border-radius: 50%; background: #111; color: #fff; text-align: center; font-size: 11px; }
+.fcp-percent-buttons input:checked + span { border: 2px solid #111; background: #111; color: #fff; padding: 7px 3px; }
+.fcp-split-options { margin-top: 10px; padding: 12px; border: 1px solid #dcdcdc; border-radius: 4px; background: #fff; }
+.fcp-split-options > strong { display: block; margin-bottom: 8px; }
+.fcp-pay-summary { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 12px 0 0; }
+.fcp-pay-summary span { display: flex; flex-direction: column; font-size: 12px; }
+.fcp-pay-summary strong { margin-top: 3px; color: #111; }

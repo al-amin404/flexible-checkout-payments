@@ -1,0 +1,27 @@
+.fcp-restrictions-table { table-layout: fixed; }
+.fcp-restrictions-table th,
+.fcp-restrictions-table td { vertical-align: top; }
+.fcp-restrictions-table th:nth-child(1) { width: 19%; }
+.fcp-restrictions-table th:nth-child(2) { width: 19%; }
+.fcp-restrictions-table th:nth-child(3),
+.fcp-restrictions-table th:nth-child(4),
+.fcp-restrictions-table th:nth-child(5) { width: 20.66%; }
+.fcp-restrictions-table td { padding: 12px 8px; }
+.fcp-restrictions-table .select2-container { width: 100% !important; }
+.fcp-match-label { display: block; margin: 0 0 8px; font-weight: 600; }
+.fcp-match-label select { display: block; margin-top: 5px; }
+.fcp-remove-rule { color: #b32d2e; margin-top: 8px; }
+.fcp-general-settings th { width: 185px; }
+.fcp-general-settings td { padding: 11px 10px; }
+.fcp-general-settings input.regular-text { width: 314px; max-width: 100%; }
+.fcp-mode-discounts { margin: 12px 0 18px; border: 1px solid #c3c4c7; }
+.fcp-mode-discounts th,
+.fcp-mode-discounts td { vertical-align: middle; }
+.fcp-mode-discounts th:nth-child(1) { width: 8%; }
+.fcp-mode-discounts th:nth-child(2) { width: 24%; }
+.fcp-mode-discounts th:nth-child(3) { width: 24%; }
+.fcp-mode-discounts th:nth-child(4) { width: 18%; }
+.fcp-mode-discounts th:nth-child(5) { width: 16%; }
+.fcp-mode-discounts input,
+.fcp-mode-discounts select { box-sizing: border-box; width: 100%; max-width: 100%; }
+.fcp-mode-discounts td:first-child code { display: inline-block; padding: 3px 5px; }
