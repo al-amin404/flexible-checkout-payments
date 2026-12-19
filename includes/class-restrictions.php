@@ -29,13 +29,20 @@ class FCP_Restrictions {
 		return array_filter( array_map( 'trim', preg_split( '/[,]+/', (string) $value ) ) );
 	}
 
-	private function cart_ids( $taxonomy ) {
+	private function cart_ids( $taxonomy, $order = null ) {
 		$result = array();
-		if ( ! WC()->cart ) {
-			return $result;
+		$products = array();
+		if ( $order ) {
+			foreach ( $order->get_items() as $item ) {
+				$products[] = $item->get_product();
+			}
+		} elseif ( WC()->cart ) {
+			foreach ( WC()->cart->get_cart() as $cart_item ) {
+				$products[] = $cart_item['data'];
+			}
 		}
-		foreach ( WC()->cart->get_cart() as $cart_item ) {
-			$product = $cart_item['data'];
+
+		foreach ( $products as $product ) {
 			$product_id = $product ? $product->get_id() : 0;
 			if ( $product instanceof WC_Product_Variation ) {
 				$product_id = $product->get_parent_id();
@@ -51,9 +58,18 @@ class FCP_Restrictions {
 		return array_unique( $result );
 	}
 
-	private function match_rule( $rule ) {
-		$cart_categories = $this->cart_ids( 'product_cat' );
-		$cart_tags = $this->cart_ids( 'product_tag' );
+	private function order_pay_order() {
+		if ( ! function_exists( 'is_wc_endpoint_url' ) || ! is_wc_endpoint_url( 'order-pay' ) ) {
+			return null;
+		}
+		$order_id = absint( get_query_var( 'order-pay' ) );
+		$order = $order_id ? wc_get_order( $order_id ) : false;
+		return $order instanceof WC_Order ? $order : null;
+	}
+
+	private function match_rule( $rule, $order = null ) {
+		$cart_categories = $this->cart_ids( 'product_cat', $order );
+		$cart_tags = $this->cart_ids( 'product_tag', $order );
 
 		$category_restricted = false;
 		$categories = $this->split_list( $rule['categories'] ?? '' );
@@ -71,8 +87,17 @@ class FCP_Restrictions {
 
 		$shipping_restricted = false;
 		$shipping_methods = $this->split_list( $rule['shipping'] ?? '' );
-		if ( $shipping_methods && WC()->session ) {
-			$chosen = WC()->session->get( 'chosen_shipping_methods', array() );
+		if ( $shipping_methods ) {
+			$chosen = array();
+			if ( $order ) {
+				foreach ( $order->get_items( 'shipping' ) as $shipping_item ) {
+					$method = $shipping_item->get_method_id();
+					$instance_id = $shipping_item->get_instance_id();
+					$chosen[] = $instance_id ? $method . ':' . $instance_id : $method;
+				}
+			} elseif ( WC()->session ) {
+				$chosen = WC()->session->get( 'chosen_shipping_methods', array() );
+			}
 			foreach ( (array) $chosen as $method ) {
 				$base = strstr( $method, ':', true );
 				$base = $base ? $base : $method;
@@ -86,9 +111,12 @@ class FCP_Restrictions {
 		return $category_restricted || $tag_restricted || $shipping_restricted;
 	}
 
-	public function gateway_is_restricted( $gateway_id ) {
+	public function gateway_is_restricted( $gateway_id, $order = false ) {
+		if ( false === $order ) {
+			$order = $this->order_pay_order();
+		}
 		foreach ( (array) FCP_Settings::get()['restrictions'] as $rule ) {
-			if ( sanitize_key( $rule['gateway'] ?? '' ) === $gateway_id && $this->match_rule( $rule ) ) {
+			if ( sanitize_key( $rule['gateway'] ?? '' ) === $gateway_id && $this->match_rule( $rule, $order ) ) {
 				return true;
 			}
 		}
@@ -99,8 +127,9 @@ class FCP_Restrictions {
 		if ( FCP_Settings::get()['enabled'] !== 'yes' ) {
 			return $gateways;
 		}
+		$order = $this->order_pay_order();
 		foreach ( array_keys( $gateways ) as $gateway_id ) {
-			if ( $this->gateway_is_restricted( $gateway_id ) ) {
+			if ( $this->gateway_is_restricted( $gateway_id, $order ) ) {
 				unset( $gateways[ $gateway_id ] );
 			}
 		}

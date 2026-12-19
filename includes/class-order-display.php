@@ -13,6 +13,7 @@ class FCP_Order_Display {
 
 	private function __construct() {
 		add_action( 'woocommerce_thankyou', array( $this, 'thankyou' ), 20 );
+		add_action( 'woocommerce_pay_order_before_payment', array( $this, 'order_pay_details' ) );
 		add_action( 'woocommerce_email_order_meta', array( $this, 'email_meta' ), 10, 3 );
 		add_action( 'add_meta_boxes', array( $this, 'add_admin_box' ) );
 		add_filter( 'woocommerce_order_actions', array( $this, 'add_order_action' ) );
@@ -33,6 +34,32 @@ class FCP_Order_Display {
 			$rows[ __( 'Due on delivery', 'flexible-checkout-payments' ) ] = wc_price( (float) $order->get_meta( '_fcp_due', true ) );
 		}
 		return $rows;
+	}
+
+	public function order_pay_details() {
+		$order_id = absint( get_query_var( 'order-pay' ) );
+		$order = $order_id ? wc_get_order( $order_id ) : false;
+		if ( ! $order ) {
+			return;
+		}
+
+		$mode = $order->get_meta( '_fcp_mode', true );
+		if ( ! in_array( $mode, array( 'cod', 'full', 'split' ), true ) ) {
+			return;
+		}
+
+		$payable_now = $mode === 'split' ? $order->get_meta( '_fcp_payable_now', true ) : '';
+		$amount = $payable_now !== '' ? $payable_now : $order->get_total();
+		$labels = FCP_Checkout::labels();
+		$price_args = array( 'currency' => $order->get_currency() );
+
+		echo '<section class="woocommerce-fcp-details"><h2>' . esc_html__( 'Payment details', 'flexible-checkout-payments' ) . '</h2><table class="shop_table"><tbody>';
+		echo '<tr><th>' . esc_html__( 'Payment mode', 'flexible-checkout-payments' ) . '</th><td>' . esc_html( $labels[ $mode ] ) . '</td></tr>';
+		echo '<tr><th>' . esc_html__( 'Amount to pay now', 'flexible-checkout-payments' ) . '</th><td><strong>' . wp_kses_post( wc_price( (float) $amount, $price_args ) ) . '</strong></td></tr>';
+		if ( $mode === 'split' ) {
+			echo '<tr><th>' . esc_html__( 'Due on delivery', 'flexible-checkout-payments' ) . '</th><td>' . wp_kses_post( wc_price( (float) $order->get_meta( '_fcp_due', true ), $price_args ) ) . '</td></tr>';
+		}
+		echo '</tbody></table></section>';
 	}
 
 	public function thankyou( $order_id ) {

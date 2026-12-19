@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       Flexible Checkout Payments
  * Description:       Replaces the flat WooCommerce payment list with Cash on Delivery, Split Payment (preset percentages), and Full Pay modes with per-mode discounts and Any/All category & tag gateway restrictions across Classic and Block Checkout.
- * Version:           1.0.0
+ * Version:           1.1.0
  * Author:            Al Amin
  * Author URI:        https://github.com/al-amin404
  * Requires at least: 6.3
